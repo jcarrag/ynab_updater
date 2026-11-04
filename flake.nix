@@ -203,6 +203,7 @@
               };
             };
             systemd.services."ynab-updater-saxo" = {
+              restartIfChanged = false;
               environment = {
                 RUST_LOG = "info";
                 YNAB_CONFIG_PATH = secretDir;
