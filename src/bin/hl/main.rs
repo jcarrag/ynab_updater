@@ -51,7 +51,11 @@ impl GetBalance for HL {
             .build()?
             .try_deserialize::<Config>()?;
 
-        let client = reqwest::Client::builder().cookie_store(true).build()?;
+        // HL returns 403 to requests without a User-Agent header.
+        let client = reqwest::Client::builder()
+            .cookie_store(true)
+            .user_agent("Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0")
+            .build()?;
 
         let hl_vt = get_hl_vt(&client).await?;
 
@@ -87,7 +91,8 @@ async fn get_hl_vt(client: &reqwest::Client) -> Result<String> {
     let resp = client
         .get("https://online.hl.co.uk/my-accounts/login-step-one")
         .send()
-        .await?;
+        .await?
+        .error_for_status()?;
     let text = resp.text().await?;
     let document = Html::parse_fragment(&text);
     let selector_string = r#"input[name="hl_vt"]"#;
